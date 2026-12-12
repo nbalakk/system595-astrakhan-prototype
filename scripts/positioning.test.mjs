@@ -232,27 +232,52 @@ test('illustrations and real photographs are distinguished from Astrakhan archiv
   assert.match(media, /создали с помощью ИИ/u);
   assert.match(media, /pexels\.com\/photo\/seniors-exercising-11674389/);
   assert.match(media, /novumedical\.org\/wp-content\/uploads\/2020\/07\/slides-2\.jpg/);
-  assert.match(homeSection('first-meeting'), /centre-ageing-better-seated-exercise\.webp/);
-  assert.match(homeSection('first-meeting'), /media\/#centre-photographs/);
   const visit = mainContent(rendered.find(page => page.route === 'rehabilitation/index.html').html);
+  assert.match(visit, /centre-ageing-better-seated-exercise\.webp/);
+  assert.match(homeSection('for-families'), /astrakhan-lesson-poster\.jpg/);
+  assert.match(media, /2024 года/u);
+  assert.match(media, /Савушкина/u);
+  assert.match(media, /Рисунки для трёх статей[^.]+с помощью ИИ/u);
+  for (const slug of ['vision-changes', 'back-pain', 'knee-arthritis']) {
+    const cover = 'assets/guide-' + slug + '.webp';
+    const page = articles.find(item => item.route === 'articles/' + slug + '/index.html');
+    for (const html of [homeSection('reading'), mainContent(page.html)]) {
+      assert(html.includes(cover), cover);
+      assert.match(html, /<img class="guide-art" [^>]*loading="lazy" alt=""/);
+    }
+  }
   assert.match(visit, /Фото сети/u);
   assert.match(visit, /media\/#centre-photographs/);
 });
 
-test('only the short opt-in manufacturer film appears on home and equipment pages', () => {
+test('short opt-in films have local covers, accessible descriptions and no external players on load', () => {
   const section = homeSection('technology');
   const equipment = mainContent(rendered.find(page => page.route === 'equipment/index.html').html);
-  for (const main of [homeMain, equipment]) {
-    const films = [...main.matchAll(/<video\b[^>]*>[\s\S]*?<\/video>/giu)];
-    assert.equal(films.length, 1);
-    const film = films[0][0];
+  const films = [
+    [homeSection('first-meeting'), 'network-visit', 19],
+    [homeSection('visit-reasons'), 'network-movement', 13],
+    [section, 'network-wrap', 6],
+    [equipment, 'novuheat-preview', 16]
+  ];
+  assert.equal((homeMain.match(/<video\b/g) || []).length, 3);
+  assert.match(homeHero, /data-start-film="network-visit" hidden/u);
+  for (const [main, file, seconds] of films) {
+    const players = [...main.matchAll(/<video\b[^>]*>[\s\S]*?<\/video>/giu)];
+    assert.equal(players.length, 1);
+    const film = players[0][0];
     assert.match(film, /controls muted playsinline preload="none"/u);
     assert.doesNotMatch(film, /autoplay|loop/iu);
-    assert.match(film, /assets\/novuheat-preview\.jpg/);
-    assert.match(film, /assets\/novuheat-preview\.mp4/);
-    assert.match(main, /16 секунд без звука/u);
-    assert.doesNotMatch(main, /data-ok-player|<iframe|astrakhan-lesson-poster|feedback\.jpg|den-rossii-astrakhan\.jpg/iu);
+    assert(film.includes('id="' + file + '"'));
+    assert(film.includes('assets/' + file + '.jpg'));
+    assert(film.includes('assets/' + file + '.mp4'));
+    assert.match(film, /aria-label="[^"]+" aria-describedby="[^"]+"/u);
+    assert(main.includes('aria-controls="' + file + '"'));
+    assert(main.includes(seconds + ' секунд без звука'));
   }
+  assert.doesNotMatch(homeMain + equipment, /data-ok-player|<iframe|feedback\.jpg|den-rossii-astrakhan\.jpg/iu);
+  assert.match(homeSection('first-meeting'), /центрах сети/u);
+  assert.match(section, /Японии и Южной Кореи/u);
+  assert.match(section, /novumedical\.org\/o-nas\//u);
   for (const topic of [/вибрац/iu, /сил[ау] массажа/iu, /температур/iu, /консультант/iu]) assert.match(section, topic);
   for (const name of ['novueye', 'novuheat', 'toprelax']) assert(section.includes('equipment/#' + name));
   for (const name of ['novueye', 'novuheat', 'toprelax', 'moxi', 'bodyhealth']) {

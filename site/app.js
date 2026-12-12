@@ -77,22 +77,44 @@ document.querySelectorAll('[data-gallery-src]').forEach(button => {
   });
 });
 
-// Keep the full native player if scripting is unavailable.
-document.querySelectorAll('.preview-start').forEach(button => {
-  const film = button.previousElementSibling;
-  if (!film?.canPlayType('video/mp4')) return;
+// A tap starts one clip at a time. Native controls still work without JavaScript.
+const previewFilms = document.querySelectorAll('.video-preview video');
+previewFilms.forEach(film => {
+  const start = film.nextElementSibling;
+  if (!start || !film.canPlayType('video/mp4')) return;
+  const shortcut = document.querySelector('[data-start-film="' + film.id + '"]');
   film.controls = false;
-  button.hidden = false;
+  start.hidden = false;
   function showControls() {
-    button.hidden = true;
+    start.hidden = true;
     film.controls = true;
   }
-  film.addEventListener('play', showControls, { once: true });
-  button.addEventListener('click', () => {
+  function playHere() {
     showControls();
+    if (film.ended) film.currentTime = 0;
     film.focus({ preventScroll: true });
     film.play().catch(() => film.focus({ preventScroll: true }));
+  }
+  film.addEventListener('play', () => {
+    showControls();
+    previewFilms.forEach(other => {
+      if (other !== film && !other.paused) other.pause();
+    });
   });
+  film.addEventListener('ended', () => {
+    const focused = document.activeElement === film;
+    film.controls = false;
+    start.hidden = false;
+    if (focused) start.focus({ preventScroll: true });
+  });
+  start.addEventListener('click', playHere);
+  if (shortcut) {
+    shortcut.hidden = false;
+    shortcut.addEventListener('click', () => {
+      film.scrollIntoView({ block: 'center', behavior: 'instant' });
+      playHere();
+    });
+  }
 });
 
 const centreVideoIds = new Set(['4414548478691', '4274475829987', '9605424941795', '4247297264355', '7050131409635']);

@@ -1,5 +1,6 @@
 import { association, centre, centreVideos, products } from './content.mjs';
-import { breadcrumbs, consultation, heatPreview, icon, pageHead, visitActions } from './components.mjs';
+import { breadcrumbs, consultation, icon, pageHead, visitActions } from './components.mjs';
+import { filmPreview } from './films.mjs';
 import { bodyhealthPage } from './bodyhealth.mjs';
 
 export { home } from './home.mjs';
@@ -43,7 +44,7 @@ export function catalog(p) {
         </div>
       </section>
       <section id="novuheat" aria-labelledby="heat-title">
-        ${heatPreview(p, 'Фрагмент фильма <a href="https://novumedical.org/products/novuheat/">NovuMedical о NovuHeat</a> · 16 секунд без звука')}
+        ${filmPreview(p, 'heat')}
         <h2 id="heat-title">Тепловой коврик NovuHeat</h2>
         <p>В ролике женщина разворачивает коврик на диване и меняет настройки с пульта. На нём можно выбрать температуру и время прогрева.</p>
         <a class="text-link" href="${p}articles/teplovoy-kovrik-voprosy/">Что спросить перед прогревом ${icon('arrow')}</a>
@@ -170,11 +171,13 @@ export function media(p) {
   return `${breadcrumbs(p, 'Фотографии и видео')}
     ${pageHead('Фотографии и видео', 'Здесь собраны ссылки на записи из астраханского зала и сведения о том, откуда взяты фотографии и иллюстрации.')}
     <section class="container legal-copy">
-      <h2>Иллюстрация на главной странице</h2>
-      <p>Иллюстрацию к программе «Здоровый пенсионер» мы создали с помощью ИИ. На ней собирательные образы участников. Архивные видео сняты в нашем зале на улице Савушкина в Астрахани.</p>
-      <h2>Материалы центра</h2>
+      <h2>Иллюстрации</h2>
+      <p>Иллюстрацию к программе «Здоровый пенсионер» мы создали с помощью ИИ. На ней собирательные образы участников. Рисунки для трёх статей о зрении, спине и суставах также созданы с помощью ИИ.</p>
+      <h2 id="network-films">Короткие фильмы на главной</h2>
+      <p>Встреча в зале и разминка на улице — фрагменты <a href="https://disk.yandex.ru/i/LUIW4PO913Lk4Q">фильма NovuMedical о центрах сети</a> 2024 года. В <a href="https://disk.yandex.ru/i/uKHNDNmqPSnBWQ">фильме о системе 5/95</a> мы выбрали сцену, где показано, как расположить накидку на плечах и найти кнопки. Материалы для этих роликов предоставила Светлана Бабак.</p>
+      <h2>Из зала в Астрахани</h2>
       <p>Страница в Одноклассниках называется <a href="${centre.okUrl}">«Центр Здоровья и Долголетия»</a>. Порядок записи по телефону указан <a href="https://ok.ru/profile/583466162659/statuses/157577238805987">в сообщении центра</a>.</p>
-      <p>Две записи из зала можно открыть в Одноклассниках.</p>
+      <p>На снимке в разделе о Светлане Бабак — кадр из занятия 7 марта 2023 года. Записи из зала на улице Савушкина можно открыть в Одноклассниках.</p>
       <ul>${Object.values(centreVideos).map(video => `<li><a href="${video.url}">${video.title}</a>, ${video.published} года, ${video.duration}.</li>`).join('')}</ul>
       <p><a href="${p}articles/">Фотографии и заметки из жизни центра</a>. В каждой истории указаны дата и ссылка на оригинальную публикацию.</p>
       <p>Светлана Бабак предоставила <a href="${p}five-steps/">фильм о пяти шагах программы</a>. Он длится 57 секунд.</p>
@@ -183,7 +186,7 @@ export function media(p) {
       <p>На фотографии NovuMedical посетительницу встречают у стойки одного из центров сети. <a href="https://novumedical.org/wp-content/uploads/2020/07/slides-2.jpg">Открыть оригинал NovuMedical</a>.</p>
       <h2 id="equipment">Аппараты на фото и видео</h2>
       <p>В разделе <a href="${p}equipment/#novuheat">о тепловом коврике</a> использован фрагмент презентации NovuMedical 2023 года, которую предоставила Светлана Бабак. <a href="https://novumedical.org/products/novuheat/">Описание NovuHeat у производителя</a>.</p>
-      <p>Студийные фотографии и описание функций опубликованы на страницах производителя — <a href="https://novumedical.org/products/novueye/">маска NovuEye</a> и <a href="https://novumedical.org/products/toprelax/">накидка TopRelax</a>. Изображения EyeSystem, SpineSystem, SleepSystem, FootSystem и Moxi опубликованы <a href="https://system595la.com/ru/">System 5/95</a>.</p>
+      <p>Студийные фотографии и описание функций опубликованы на страницах производителя — <a href="https://novumedical.org/products/novueye/">маска NovuEye</a> и <a href="https://novumedical.org/products/toprelax/">накидка TopRelax</a>. Возможности EyeSystem, SpineSystem, SleepSystem и FootSystem описаны в <a href="https://system595la.com/ru/#goods">разделе об аппаратах System 5/95</a>. Оттуда же взяты фотографии этих моделей и Moxi.</p>
       <p>Фотографии BodyHealth, панели управления и пример использования опубликованы <a href="https://novumedical.org/products/bodyhealth/">на странице модели NovuMedical</a>.</p>
       <h2>Об Ассоциации</h2><p>${association.description} <a href="${association.url}">Официальная страница Ассоциации</a>.</p>
       <h2>Шрифт</h2><p>Сайт использует шрифт <a href="https://fonts.google.com/specimen/Inter">Inter из коллекции Google Fonts</a>. <a href="${p}assets/inter-OFL.txt">Лицензия SIL Open Font License 1.1</a>.</p>

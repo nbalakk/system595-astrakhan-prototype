@@ -1,6 +1,13 @@
 import { breadcrumbs, escapeHtml, icon } from './components.mjs';
 import { healthArticles } from './content.mjs';
 
+export const illustratedGuides = ['vision-changes', 'back-pain', 'knee-arthritis'];
+
+export function guideArt(prefix, slug) {
+  if (!illustratedGuides.includes(slug)) return '';
+  return `<img class="guide-art" src="${prefix}assets/guide-${slug}.webp" width="864" height="426" loading="lazy" alt="">`;
+}
+
 function articleUrl(prefix, slug) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     throw new Error('Недопустимый адрес статьи');
@@ -106,6 +113,7 @@ export function healthArticle(prefix, article) {
         <p class="health-category-name">${escapeHtml(article.category)}</p>
         <h1>${title}</h1>
         <p class="lead">${escapeHtml(article.summary)}</p>
+        ${guideArt(prefix, article.slug)}
       </header>
       ${article.sections.map(articleSection).join('')}
       <section class="health-sources"><h2>Источники</h2>

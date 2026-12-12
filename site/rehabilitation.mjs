@@ -38,6 +38,10 @@ export function rehabilitation(p) {
           <a href="${centre.phoneHref}">Позвонить ${centre.phone}</a>
         </nav>
       </aside>
+      <figure class="visit-welcome-photo">
+        <img src="${p}assets/centre-ageing-better-seated-exercise.webp" width="1800" height="1200" loading="lazy" alt="Группа выполняет разминку для плеч, сидя на стульях">
+        <figcaption>Разминка в группе · <a href="${p}media/#centre-photographs">Centre for Ageing Better</a></figcaption>
+      </figure>
       <nav class="visit-prep-links" id="video-iz-zala" aria-labelledby="archive-clips">
         <h2 id="archive-clips">Из архива Светланы</h2>
         <a href="${p}articles/zanyatie-v-zale/">Занятие с накидкой · 1 мин 39 с</a>

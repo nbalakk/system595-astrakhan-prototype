@@ -23,19 +23,6 @@ export const icon = (name, cls = '') => {
 };
 
 export const button = (href, text, secondary = false) => `<a class="button${secondary ? ' button-secondary' : ''}" href="${href}">${text}</a>`;
-export function heatPreview(p, credit) {
-  return `<figure>
-    <div class="video-preview">
-      <video width="1280" height="720" controls muted playsinline preload="none" poster="${p}assets/novuheat-preview.jpg" aria-label="Как разложить тепловой коврик и изменить настройки с пульта" aria-describedby="heat-caption">
-        <source src="${p}assets/novuheat-preview.mp4" type="video/mp4">
-        <a href="${p}assets/novuheat-preview.mp4">Открыть видео о коврике</a>
-      </video>
-      <button type="button" class="preview-start" aria-label="Посмотреть, как настраивают коврик. 16 секунд без звука" hidden><span aria-hidden="true">0:16</span></button>
-    </div>
-    <figcaption id="heat-caption">${credit}</figcaption>
-  </figure>`;
-}
-
 export function visitActions() {
   return `<div class="visit-actions">
     <a class="button" href="${centre.phoneHref}" aria-label="Позвонить в центр ${centre.phone}">${icon('phone')}${centre.phone}</a>
@@ -77,7 +64,7 @@ function sectionLinks(prefix, route) {
 export function layout({ title, description, route, body, prefix }) {
   const showEquipmentNote = route.startsWith('equipment/') || route === 'five-steps/' || route === 'rehabilitation/';
   return `<!DOCTYPE html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#FFFFFF"><meta name="description" content="${escapeHtml(description)}"><title>${escapeHtml(title)} — Астрахань</title><link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" href="${prefix}assets/inter-cyrillic.woff2" type="font/woff2" crossorigin><link rel="stylesheet" href="${prefix}styles.css?v=1212-2"><script src="${prefix}display.js?v=2"></script><script src="${prefix}app.js?v=1212" defer></script></head><body>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#FFFFFF"><meta name="description" content="${escapeHtml(description)}"><title>${escapeHtml(title)} — Астрахань</title><link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" href="${prefix}assets/inter-cyrillic.woff2" type="font/woff2" crossorigin><link rel="stylesheet" href="${prefix}styles.css?v=1212-3"><script src="${prefix}display.js?v=2"></script><script src="${prefix}app.js?v=1212-3" defer></script></head><body>
 <a class="skip-link" href="#main">Перейти к содержимому</a>
 <header class="site-header centre-masthead${route === '' ? ' landing-header' : ''}">
   <div class="masthead-utility"><div class="container utility-inner">

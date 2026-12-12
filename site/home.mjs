@@ -1,5 +1,7 @@
-import { centre, centreStories, centreVideos } from './content.mjs';
-import { heatPreview, icon } from './components.mjs';
+import { association, centre, centreStories, centreVideos } from './content.mjs';
+import { icon } from './components.mjs';
+import { filmPreview, films } from './films.mjs';
+import { guideArt } from './health-articles.mjs';
 import { fiveStepsPreview } from './five-steps.mjs';
 
 const visitQuestions = [
@@ -23,7 +25,6 @@ const formatDate = new Intl.DateTimeFormat('ru-RU', {
 function archiveLinks(p) {
   const links = [
     ['otzyv-posetitelnitsy', p + 'reviews/', 'Рассказ участницы'],
-    ['zanyatie-v-zale', centreVideos.lesson.url, 'Видео занятия в ОК'],
     ['den-rossii-v-centre', p + 'articles/den-rossii-v-centre/', 'День России в зале']
   ];
   return links.map(([slug, href, label]) => {
@@ -37,16 +38,19 @@ export function home(p) {
     <div class="home-intro-copy">
       <span class="place-tag">${centre.address}</span>
       <h1 id="welcome-title">«Здоровый пенсионер»</h1>
-      <p>Приходите в школу здоровья на лёгкую разминку и общение. Расскажем, как заботиться о зрении, спине и суставах, и покажем аппараты системы 5/95.</p>
+      <p>Приходите в школу здоровья на лёгкую разминку и общение. Поговорим о зрении, спине и суставах. Покажем, как работают аппараты системы 5/95.</p>
       <strong class="first-free">Первое занятие бесплатно</strong>
       <div class="intro-actions">
         <a class="button" href="${centre.phoneHref}">${icon('phone')}Позвонить и записаться</a>
         <a class="intro-number" href="${centre.phoneHref}">${centre.phone}</a>
       </div>
-      <small class="call-note">Светлана Бабак отвечает с понедельника по субботу.</small>
+      <small class="call-note">Светлана Бабак отвечает на звонки с понедельника по субботу.</small>
     </div>
     <figure class="intro-image">
       <img src="${p}assets/programme-group.webp" width="1500" height="1000" fetchpriority="high" alt="Иллюстрация к программе. Улыбающаяся женщина в красном свитере среди сверстников">
+      <button type="button" class="intro-film" aria-label="Смотреть видео о встрече в центре сети, 19 секунд без звука" aria-controls="network-visit" data-start-film="network-visit" hidden>
+        <span class="play-disc" aria-hidden="true"></span>Смотреть видео <span class="clip-length">0:${films.visit.seconds}</span>
+      </button>
     </figure>
   </section>
 
@@ -59,10 +63,7 @@ export function home(p) {
         <p>Хотите попробовать массажную накидку? Консультант поможет удобно сесть и настроить массаж.</p>
         <a class="text-link" href="${p}rehabilitation/">Подробнее о первом визите ${icon('arrow')}</a>
       </div>
-      <figure>
-        <img src="${p}assets/centre-ageing-better-seated-exercise.webp" width="1800" height="1200" loading="lazy" alt="Группа выполняет разминку для плеч, сидя на стульях">
-        <figcaption>Разминка в группе · <a href="${p}media/#centre-photographs">Centre for Ageing Better</a></figcaption>
-      </figure>
+      ${filmPreview(p, 'visit')}
     </div>
   </section>
 
@@ -72,7 +73,8 @@ export function home(p) {
         <h2 id="school-title">Школа здоровья и долголетия</h2>
         <p>Как дать глазам отдохнуть за книгой? Как больше двигаться дома? На занятие можно прийти со своим вопросом.</p>
         <p>Разучите с группой пару движений для утренней зарядки. Попробуйте их дома, а на следующей встрече расскажите, что получилось и что пока даётся с трудом.</p>
-        <p>Расписание и условия следующих встреч в Астрахани подскажет Светлана.</p>
+        ${filmPreview(p, 'movement')}
+        <p>Расписание и условия встреч в Астрахани подскажет Светлана.</p>
         <a class="text-link" href="${centre.phoneHref}">${icon('phone')}Позвонить и узнать время занятия</a>
       </div>
       ${fiveStepsPreview(p)}
@@ -92,8 +94,9 @@ export function home(p) {
         <a class="text-link" href="${p}equipment/">Все аппараты и их применение ${icon('arrow')}</a>
       </div>
       <div class="technology-demo">
-        ${heatPreview(p, 'Как настроить коврик NovuHeat · Видео производителя, 16 секунд без звука')}
-        <p>У ассоциации NovuMedical две марки аппаратов — NovuMedical и System 5/95. Уточните при записи, какие модели есть в зале.</p>
+        ${filmPreview(p, 'wrap')}
+        <p>В <a href="${association.url}">Ассоциации NovuMedical</a> над аппаратами работают специалисты из Японии и Южной Кореи. Технику выпускают под марками NovuMedical и System 5/95. Какие модели есть в зале, уточните при записи.</p>
+        <a class="text-link" href="${p}articles/first-visit/#documents">Как проверить документы на аппарат ${icon('arrow')}</a>
       </div>
     </div>
   </section>
@@ -102,14 +105,21 @@ export function home(p) {
     <div>
       <span class="place-tag">Кто вас встретит</span>
       <h2 id="people-title">${centre.contact}</h2>
-      <p>Светлана Михайловна ведёт запись и встречает гостей. Она подскажет, в какой день в группе будут обсуждать интересную вам тему.</p>
+      <p>Светлана Михайловна ведёт запись. Расскажите, что вас интересует, и она подберёт день для знакомства с группой.</p>
+      <p>После занятия можно остаться на чай и поговорить с теми, кто ходит сюда давно.</p>
       <p>Выбираете занятия для родителей? Приходите вместе с мамой или папой. Предупредите при записи, что вас будет двое.</p>
       <a class="text-link" href="${centre.phoneHref}">${icon('phone')}Уточнить расписание <span>${centre.phone}</span></a>
     </div>
     <div class="archive-panel" id="video-iz-zala">
-      <h3>Встречи на Савушкина</h3>
-      <p>После занятия можно остаться на чай. А в праздники зал становится сценой. На День России перед группой выступили четыре участницы в сарафанах.</p>
-      <p>Одна из участниц рассказала Светлане, почему пришла в центр. К тому времени она ходила на занятия уже три месяца.</p>
+      <h3>Из зала на Савушкина</h3>
+      <figure class="local-scene">
+        <a href="${centreVideos.lesson.url}">
+          <img src="${p}assets/${centreVideos.lesson.poster}" width="1280" height="720" loading="lazy" alt="${centreVideos.lesson.alt}">
+          <span>Смотреть занятие в ОК · 1:39 ${icon('arrow')}</span>
+        </a>
+        <figcaption>Архив центра · <time datetime="${centreVideos.lesson.date}">${formatDate.format(new Date(centreVideos.lesson.date))}</time></figcaption>
+      </figure>
+      <p>В архиве есть рассказ участницы о первых трёх месяцах в центре и праздничное выступление группы на День России.</p>
       ${archiveLinks(p)}
     </div>
   </section>
@@ -137,7 +147,7 @@ export function home(p) {
   </section>
 
   <section class="school-reading container" id="reading" aria-labelledby="reading-title">
-    <h2 id="reading-title">Почитать дома</h2>
-    <div class="topic-links">${reading.map(([slug, topic, title]) => `<a href="${p}articles/${slug}/"><span>${topic}</span>${title}${icon('arrow')}</a>`).join('')}</div>
+    <div class="reading-head"><h2 id="reading-title">Почитать дома</h2><a class="text-link" href="${p}articles/">Все статьи ${icon('arrow')}</a></div>
+    <div class="topic-links">${reading.map(([slug, topic, title]) => `<a href="${p}articles/${slug}/">${guideArt(p, slug)}<span>${topic}</span>${title}${icon('arrow')}</a>`).join('')}</div>
   </section>`;
 }
