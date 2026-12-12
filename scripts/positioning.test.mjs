@@ -250,7 +250,7 @@ test('illustrations and real photographs are distinguished from Astrakhan archiv
   assert.match(visit, /media\/#centre-photographs/);
 });
 
-test('short opt-in films have local covers, accessible descriptions and no external players on load', () => {
+test('short films start on request with audio, Russian captions and local covers', async () => {
   const section = homeSection('technology');
   const equipment = mainContent(rendered.find(page => page.route === 'equipment/index.html').html);
   const films = [
@@ -265,15 +265,26 @@ test('short opt-in films have local covers, accessible descriptions and no exter
     const players = [...main.matchAll(/<video\b[^>]*>[\s\S]*?<\/video>/giu)];
     assert.equal(players.length, 1);
     const film = players[0][0];
-    assert.match(film, /controls muted playsinline preload="none"/u);
-    assert.doesNotMatch(film, /autoplay|loop/iu);
+    assert.match(film, /controls playsinline preload="none"/u);
+    assert.doesNotMatch(film, /autoplay|loop|muted/iu);
     assert(film.includes('id="' + file + '"'));
     assert(film.includes('assets/' + file + '.jpg'));
     assert(film.includes('assets/' + file + '.mp4'));
     assert.match(film, /aria-label="[^"]+" aria-describedby="[^"]+"/u);
     assert(main.includes('aria-controls="' + file + '"'));
-    assert(main.includes(seconds + ' секунд без звука'));
+    assert(main.includes('со звуком, ' + seconds + ' секунд'));
+    assert.match(film, /<track kind="captions" srclang="ru"[^>]+ default>/u);
+    assert(film.includes('assets/' + file + '-ru.vtt"'));
+    const captions = await readFile(path.join(root, 'dist/assets', file + '-ru.vtt'), 'utf8');
+    assert.match(captions, /^WEBVTT/u);
+    const cues = [...captions.matchAll(/^00:00:(\d{2}\.\d{3}) --> 00:00:(\d{2}\.\d{3})\r?\n\S/gmu)];
+    assert(cues.length > 0 && cues.every((cue, i) =>
+      Number(cue[1]) < Number(cue[2]) && Number(cue[2]) <= seconds &&
+      (!i || Number(cue[1]) >= Number(cues[i - 1][2]))), file + ': caption timing');
+    const video = await readFile(path.join(root, 'dist/assets', file + '.mp4'));
+    assert(video.includes('soun') && video.includes('mp4a'), file + ': missing audio track');
   }
+  assert.doesNotMatch(homeMain + equipment, /без звука/iu);
   assert.doesNotMatch(homeMain + equipment, /data-ok-player|<iframe|feedback\.jpg|den-rossii-astrakhan\.jpg/iu);
   assert.match(homeSection('first-meeting'), /центрах сети/u);
   assert.match(section, /Японии и Южной Кореи/u);

@@ -48,7 +48,7 @@ export function home(p) {
     </div>
     <figure class="intro-image">
       <img src="${p}assets/programme-group.webp" width="1500" height="1000" fetchpriority="high" alt="Иллюстрация к программе. Улыбающаяся женщина в красном свитере среди сверстников">
-      <button type="button" class="intro-film" aria-label="Смотреть видео о встрече в центре сети, 19 секунд без звука" aria-controls="network-visit" data-start-film="network-visit" hidden>
+      <button type="button" class="intro-film" aria-label="Смотреть видео о встрече в центре сети со звуком, ${films.visit.seconds} секунд" aria-controls="network-visit" data-start-film="network-visit" hidden>
         <span class="play-disc" aria-hidden="true"></span>Смотреть видео <span class="clip-length">0:${films.visit.seconds}</span>
       </button>
     </figure>

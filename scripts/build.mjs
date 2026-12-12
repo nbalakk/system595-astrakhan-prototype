@@ -39,7 +39,7 @@ const assets = ['eyesystem.png', 'spinesystem.png', 'sleepsystem.png', 'footsyst
 const previousFontFiles = ['OFL.txt', ...[0, 1, 2, 3].map(i => `golos-${i}.ttf`)];
 const centrePhotos = ['programme-group.webp', 'centre-ageing-better-seated-exercise.webp', 'astrakhan-lesson-poster.jpg', 'network-welcome.webp'];
 const media = [
-  ...Object.values(films).flatMap(({ file }) => [file + '.jpg', file + '.mp4']),
+  ...Object.values(films).flatMap(({ file }) => [file + '.jpg', file + '.mp4', file + '-ru.vtt']),
   ...illustratedGuides.map(slug => 'guide-' + slug + '.webp')
 ];
 for (const asset of [...assets, ...centrePhotos, ...media, ...previousFontFiles]) await cp(`site/assets/${asset}`, `dist/assets/${asset}`);

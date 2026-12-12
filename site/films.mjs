@@ -25,15 +25,17 @@ export const films = {
 export function filmPreview(prefix, key) {
   const film = films[key];
   const src = prefix + 'assets/' + film.file;
+  const video = src + '.mp4?v=2';
   const time = '0:' + String(film.seconds).padStart(2, '0');
   return `<figure class="film-preview">
     <div class="video-preview">
-      <video id="${film.file}" width="1280" height="720" controls muted playsinline preload="none" poster="${src}.jpg" aria-label="${film.title}. ${film.description}" aria-describedby="${key}-caption">
-        <source src="${src}.mp4" type="video/mp4">
-        <a href="${src}.mp4">Открыть видео «${film.title}»</a>
+      <video id="${film.file}" width="1280" height="720" controls playsinline preload="none" poster="${src}.jpg" aria-label="${film.title}. ${film.description}" aria-describedby="${key}-caption">
+        <source src="${video}" type="video/mp4">
+        <track kind="captions" srclang="ru" label="Русские" src="${src}-ru.vtt" default>
+        <a href="${video}">Открыть видео «${film.title}»</a>
       </video>
-      <button type="button" class="preview-start" aria-controls="${film.file}" aria-label="Смотреть видео «${film.title}», ${film.seconds} секунд без звука" hidden><span aria-hidden="true">${time}</span></button>
+      <button type="button" class="preview-start" aria-controls="${film.file}" aria-label="Смотреть видео «${film.title}» со звуком, ${film.seconds} секунд" hidden><span aria-hidden="true">${time}</span></button>
     </div>
-    <figcaption id="${key}-caption"><strong>${film.title}</strong>${film.credit} · ${film.seconds} секунд без звука</figcaption>
+    <figcaption id="${key}-caption"><strong>${film.title}</strong>${film.credit} · ${film.seconds}&nbsp;с</figcaption>
   </figure>`;
 }

@@ -553,6 +553,11 @@ html[data-display="accessible"] .intro-film .play-disc { display: none; }
 .video-preview { position: relative; border-radius: 24px; }
 .video-preview video { width: 100%; aspect-ratio: 16 / 9; background: var(--ink); border-radius: inherit; object-fit: contain; }
 .video-preview video:fullscreen { border-radius: 0; }
+.video-preview video:not(:fullscreen)::cue {
+  font-size: clamp(14px, 1.55vw, 19px);
+  color: #fff;
+  background-color: rgb(0 0 0 / 82%);
+}
 .preview-start {
   position: absolute;
   inset: 0;
