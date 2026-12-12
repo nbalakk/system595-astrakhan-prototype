@@ -14,12 +14,12 @@ export function bodyhealthPage(p, product) {
       <noscript><p><a href="${p}assets/${product.lifestyle}">Открыть фотографию положения ног в BodyHealth</a></p></noscript>
       <p class="photo-caption">Иллюстрации производителя. <a href="${product.source}">Фотографии и описание NovuMedical</a></p>
     </div>
-    <div class="bodyhealth-summary"><p>У BodyHealth внутри корпуса есть площадка для стоп. Им пользуются сидя, поставив на неё обе ноги. Аппарат сочетает прогрев и вибромассаж. Для других участков тела производитель предусмотрел отдельные накладки.</p>
-      <p>При записи на посещение центра можно уточнить, будет ли BodyHealth в зале в этот день.</p>
+    <div class="bodyhealth-summary"><p>Во время массажа вы сидите в кресле, поставив обе ноги на площадку внутри аппарата. Под стопами ощущаются тепло и вибрация. Для массажа других участков тела у BodyHealth есть отдельные накладки.</p>
+      <p>Если вам интересно попробовать массаж стоп, уточните у Светланы, есть ли сейчас в зале BodyHealth.</p>
       <a class="text-link" href="${centre.phoneHref}">Позвонить в центр ${centre.phone}</a></div>
   </section>
   <section class="container section bodyhealth-device">
-    <div class="bodyhealth-device-heading"><h2>Где находятся кнопки</h2><p>Экран и кнопки расположены на верхнем крае корпуса. Попросите Светлану показать, как на экране найти выбранный режим и какой кнопкой остановить аппарат.</p></div>
+    <div class="bodyhealth-device-heading"><h2>Как меняется сила массажа?</h2><p>На встрече попросите консультанта показать, чем отличаются режимы вибрации и как регулируется нагрев. Сначала можно посмотреть, как меняются настройки на экране. Он расположен прямо перед вами, на верхнем крае аппарата.</p></div>
     <figure class="bodyhealth-control-photo"><img src="${p}assets/bodyhealth-controls.jpg" alt="Вид BodyHealth сверху. У края корпуса расположены экран и кнопки" width="545" height="473" loading="lazy"><figcaption>Панель управления BodyHealth. Фото NovuMedical.</figcaption></figure>
   </section>
   <section class="container bodyhealth-documents" id="documents"><div><h2>Инструкция к BodyHealth</h2></div><div><p>Попросите Светлану показать инструкцию с полным названием модели. В ней описаны правила использования прогрева и вибромассажа, а также ограничения.</p>

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { booking, home } from '../site/pages.mjs';
 import { layout } from '../site/components.mjs';
+import { centreStories } from '../site/content.mjs';
 
 for (const [page, render, prefix] of [['home', home, './'], ['visit arrangements', booking, '../']]) {
   test(`${page} offers a direct call and map before JavaScript runs`, () => {
@@ -152,7 +153,8 @@ test('old booking URLs leave the static visit information and actions intact', (
 });
 
 test('only an explicit activation creates and focuses the approved external player', () => {
-  const approvedIds = ['4414548478691', '4274475829987'];
+  const approvedIds = centreStories.map(story => story.videoId).filter(Boolean);
+  assert(approvedIds.includes('4414548478691') && approvedIds.includes('4274475829987'));
   for (const id of [...approvedIds, '8048117615331', '', '123?other=1', 'https://example.test/video']) {
     const created = [];
     const frame = { replaceChildren(player) { this.player = player; } };
@@ -188,4 +190,33 @@ test('only an explicit activation creates and focuses the approved external play
     assert.equal(frame.player.focused, true);
     assert.equal(frame.player.title, button.getAttribute('aria-label'));
   }
+});
+
+test('choosing a chapter opens and seeks the film, folding it pauses playback', () => {
+  const disclosure = Object.assign(new EventTarget(), { open: false });
+  const button = Object.assign(new EventTarget(), { hidden: true, dataset: { videoTime: '29.2' } });
+  const film = {
+    closest: selector => selector === 'details' ? disclosure : null,
+    currentTime: 0,
+    scrollIntoView() { this.scrolled = true; },
+    focus() { this.focused = true; },
+    async play() { this.started = { open: disclosure.open, time: this.currentTime }; },
+    pause() { this.paused = true; }
+  };
+  const document = {
+    querySelector: selector => selector === '#visit-film' ? film : null,
+    querySelectorAll: selector => selector === '[data-video-time]' ? [button] : []
+  };
+  vm.runInNewContext(script, { document });
+  assert.equal(button.hidden, false);
+  assert.equal(disclosure.open, false);
+  assert.equal(film.started, undefined);
+  button.dispatchEvent(new Event('click'));
+  assert.deepEqual(film.started, { open: true, time: 29.2 });
+  assert(film.scrolled && film.focused);
+  disclosure.dispatchEvent(new Event('toggle'));
+  assert(!film.paused);
+  disclosure.open = false;
+  disclosure.dispatchEvent(new Event('toggle'));
+  assert(film.paused);
 });

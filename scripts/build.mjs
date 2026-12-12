@@ -16,10 +16,10 @@ for (const { slug } of [...healthArticles, ...centreStories]) {
 }
 
 const routes = [
-  ['', 'Центр здоровья и долголетия', pages.home, 'Центр здоровья и долголетия на Савушкина в Астрахани. Познакомьтесь с группой, посмотрите занятие и запишитесь на первый визит по телефону.'],
+  ['', 'Здоровый пенсионер · Центр здоровья и долголетия', pages.home, 'Программа «Здоровый пенсионер» в Астрахани, ул. Савушкина, 46А. Школа здоровья, разминка в группе и знакомство с аппаратами системы 5/95. Первая встреча бесплатная.'],
   ['rehabilitation/', 'Первое посещение центра', pages.rehabilitation, 'Что ждёт вас в центре и какие вопросы можно задать Светлане перед встречей.'],
   ['five-steps/', 'Пять шагов программы посещений', fiveStepsPage, 'Пять шагов программы системы 5/95 от первого знакомства до повторной встречи. Видео можно смотреть прямо на сайте.'],
-  ['equipment/', 'Об аппаратах системы 5/95', pages.catalog, 'Иллюстрированный справочник для посетителя. Посмотрите, как устроены аппараты и что уточнить о конкретной модели.'],
+  ['equipment/', 'Об аппаратах системы 5/95', pages.catalog, 'Как устроены маска для глаз, массажная накидка и тепловой коврик. Видео с примером настройки и вопросы для консультанта.'],
   ['reviews/', 'Отзывы о посещении центра', pages.reviews, 'Три месяца в центре. Рассказ посетительницы по записи от 27 января 2023 года, короткая цитата и оригинал видео.'],
   ['articles/', 'Статьи', p => healthIndex(p, healthArticles, centreStories), 'Истории и фотографии из архива центра в Астрахани. Статьи о давлении, сне, суставах, зрении и повседневном здоровье.'],
   ['articles/first-visit/', 'Как подготовиться к первому посещению', pages.article, 'О чём договориться по телефону, как найти центр и какие вопросы взять с собой.'],
@@ -36,7 +36,7 @@ await mkdir('dist/assets', { recursive: true });
 await writeFile('dist/assets/centre-contact.vcf', contactCard(centre), 'utf8');
 const assets = ['eyesystem.png', 'spinesystem.png', 'sleepsystem.png', 'footsystem.png', 'moxi.png', 'hero-source.jpg', 'sleep-use.jpg', 'foot-use.jpg', 'bodyhealth.jpg', 'bodyhealth-use.jpg', 'bodyhealth-controls.jpg', 'novueye-studio.jpg', 'toprelax-studio.jpg', 'zanyatie.jpg', 'feedback.jpg', 'den-rossii-astrakhan.jpg', 'novueye-ok.jpg', 'novuheat-autumn.jpg', 'vision-street-ok.jpg', 'den-pensionera.webp', 'five-steps.mp4', 'five-steps-ru.vtt', 'five-steps-poster.jpg', 'favicon.svg', 'inter-OFL.txt', 'inter-cyrillic.woff2', 'inter-latin.woff2'];
 const previousFontFiles = ['OFL.txt', ...[0, 1, 2, 3].map(i => `golos-${i}.ttf`)];
-const centrePhotos = ['astrakhan-lesson-poster.jpg', 'network-welcome.webp'];
+const centrePhotos = ['programme-group.webp', 'centre-ageing-better-seated-exercise.webp', 'novuheat-preview.jpg', 'novuheat-preview.mp4', 'astrakhan-lesson-poster.jpg', 'network-welcome.webp'];
 for (const asset of [...assets, ...centrePhotos, ...previousFontFiles]) await cp(`site/assets/${asset}`, `dist/assets/${asset}`);
 await cp('site/styles.css', 'dist/styles.css');
 await cp('site/app.js', 'dist/app.js');

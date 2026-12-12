@@ -79,6 +79,7 @@ export function healthIndex(prefix, articles, stories = []) {
       </section>
       <nav class="health-visit-links" aria-label="Подготовка к посещению центра">
         <strong>Перед поездкой в центр</strong>
+        <a href="${prefix}rehabilitation/">Как проходит первая встреча</a>
         <a href="${prefix}articles/first-visit/">Памятка к первому визиту</a>
         <a href="${prefix}articles/first-visit/#documents">Как посмотреть документы на аппарат</a>
       </nav>
@@ -110,7 +111,10 @@ export function healthArticle(prefix, article) {
       <section class="health-sources"><h2>Источники</h2>
         <ul>${article.sources.map(sourceItem).join('')}</ul>
       </section>
-      <a class="health-return" href="${prefix}articles/#health">Все статьи о здоровье</a>
+      <nav class="visit-plan-links" aria-label="После чтения">
+        <a class="health-return" href="${prefix}articles/#health">Все статьи о здоровье</a>
+        <a class="health-return" href="${prefix}rehabilitation/#school">Как проходят занятия в школе здоровья</a>
+      </nav>
     </article>`;
 }
 
@@ -146,7 +150,9 @@ export function centreStory(prefix, story) {
       ${image ? `<details class="archive-illustration"><summary>${videoId ? 'Кадр из записи' : 'Иллюстрация из публикации'}</summary>${image}</details>` : ''}
       ${guide ? `<aside class="archive-related"><p>Памятка о здоровье</p>
         <a href="${articleUrl(prefix, guide.slug)}">${escapeHtml(guide.title)}</a></aside>` : ''}
-      ${story.slug === 'otzyv-posetitelnitsy' ? `<p><a class="text-link" href="${prefix}rehabilitation/">Как прийти на первую встречу${icon('arrow')}</a></p>` : ''}
-      <a class="health-return" href="${prefix}articles/">Все статьи</a>
+      <nav class="visit-plan-links" aria-label="После знакомства с центром">
+        <a class="health-return" href="${prefix}rehabilitation/">Как прийти на первую встречу</a>
+        <a class="health-return" href="${prefix}articles/">Все статьи</a>
+      </nav>
     </article>`;
 }

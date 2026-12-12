@@ -1,7 +1,7 @@
 const menu = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#main-nav');
 if (menu && nav) {
-  const compact = window.matchMedia('(max-width: 1000px)');
+  const compact = window.matchMedia('(max-width: 1070px)');
   function setMenu(open) {
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
@@ -74,6 +74,24 @@ document.querySelectorAll('[data-gallery-src]').forEach(button => {
       item.classList.toggle('selected', item === button);
       item.setAttribute('aria-pressed', String(item === button));
     });
+  });
+});
+
+// Keep the full native player if scripting is unavailable.
+document.querySelectorAll('.preview-start').forEach(button => {
+  const film = button.previousElementSibling;
+  if (!film?.canPlayType('video/mp4')) return;
+  film.controls = false;
+  button.hidden = false;
+  function showControls() {
+    button.hidden = true;
+    film.controls = true;
+  }
+  film.addEventListener('play', showControls, { once: true });
+  button.addEventListener('click', () => {
+    showControls();
+    film.focus({ preventScroll: true });
+    film.play().catch(() => film.focus({ preventScroll: true }));
   });
 });
 
