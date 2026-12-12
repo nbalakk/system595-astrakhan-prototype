@@ -42,9 +42,6 @@ export function visitActions() {
     <a class="button button-secondary" href="${centre.mapUrl}">${icon('pin')}Адрес на карте</a>
   </div>`;
 }
-export function faqMarkup(items) {
-  return `<div class="faq-list">${items.map(([q, a]) => `<details><summary>${q}${icon('plus')}</summary><div class="faq-answer"><p>${a}</p></div></details>`).join('')}</div>`;
-}
 export function productCard(product, prefix) {
   return `<article class="product-card">
     <a class="product-image" href="${prefix}equipment/${product.slug}/" aria-label="Как устроен ${product.name}"><img src="${prefix}assets/${product.image}" alt="Аппарат ${product.name}" width="480" height="360" loading="lazy"></a>
@@ -80,9 +77,9 @@ function sectionLinks(prefix, route) {
 export function layout({ title, description, route, body, prefix }) {
   const showEquipmentNote = route.startsWith('equipment/') || route === 'five-steps/' || route === 'rehabilitation/';
   return `<!DOCTYPE html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#FFFFFF"><meta name="description" content="${escapeHtml(description)}"><title>${escapeHtml(title)} — Астрахань</title><link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" href="${prefix}assets/inter-cyrillic.woff2" type="font/woff2" crossorigin><link rel="stylesheet" href="${prefix}styles.css?v=1212"><script src="${prefix}display.js?v=2"></script><script src="${prefix}app.js?v=1212" defer></script></head><body>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#FFFFFF"><meta name="description" content="${escapeHtml(description)}"><title>${escapeHtml(title)} — Астрахань</title><link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" href="${prefix}assets/inter-cyrillic.woff2" type="font/woff2" crossorigin><link rel="stylesheet" href="${prefix}styles.css?v=1212-2"><script src="${prefix}display.js?v=2"></script><script src="${prefix}app.js?v=1212" defer></script></head><body>
 <a class="skip-link" href="#main">Перейти к содержимому</a>
-<header class="site-header centre-masthead">
+<header class="site-header centre-masthead${route === '' ? ' landing-header' : ''}">
   <div class="masthead-utility"><div class="container utility-inner">
     <a class="masthead-address" href="${centre.mapUrl}">${icon('pin')}<span>${centre.city}, ул. Савушкина, 46А</span><span class="masthead-link-hint">— открыть на карте</span></a>
     <a class="utility-phone" href="${centre.phoneHref}">${icon('phone')}${centre.phone}</a>
@@ -105,8 +102,12 @@ export function layout({ title, description, route, body, prefix }) {
   </section>
   <div class="container masthead-main">
     ${identity(prefix)}
-    <button type="button" class="menu-toggle masthead-menu" aria-controls="main-nav" aria-expanded="false" aria-label="Открыть меню" hidden>${icon('menu')}<span>Меню</span></button>
-    <nav class="centre-navigation" id="main-nav" aria-label="Основная навигация">${sectionLinks(prefix, route)}</nav>
+    ${route === '' ? `<nav class="centre-navigation landing-shortcuts" id="main-nav" aria-label="На этой странице">
+      <a href="#first-meeting">Первый визит</a>
+      <a href="#visit-reasons">Программа</a>
+      <a href="#appointment">Адрес и запись</a>
+    </nav>` : `<button type="button" class="menu-toggle masthead-menu" aria-controls="main-nav" aria-expanded="false" aria-label="Открыть меню" hidden>${icon('menu')}<span>Меню</span></button>
+    <nav class="centre-navigation" id="main-nav" aria-label="Основная навигация">${sectionLinks(prefix, route)}</nav>`}
     <div class="masthead-actions">
       <a class="masthead-call" href="${centre.phoneHref}">${icon('phone')}<span>${centre.phone}</span></a>
       <a class="masthead-book" href="${centre.phoneHref}">Записаться<span class="masthead-link-hint"> по телефону</span></a>
@@ -119,7 +120,7 @@ export function layout({ title, description, route, body, prefix }) {
     <div class="footer-about">${identity(prefix)}
       <a href="${centre.okUrl}">Мы в Одноклассниках</a>
     </div>
-    <nav aria-label="Навигация в подвале"><strong>Разделы сайта</strong>${sectionLinks(prefix, route)}</nav>
+    <nav aria-label="Навигация в подвале"><strong>${route === '' ? 'Подробнее о центре' : 'Разделы сайта'}</strong>${sectionLinks(prefix, route)}</nav>
     <div class="footer-contact"><strong>Связаться с центром</strong>
       <a class="footer-number" href="${centre.phoneHref}">${centre.phone}</a>
       <a class="footer-number" href="${centre.secondaryPhoneHref}">${centre.secondaryPhone}</a>

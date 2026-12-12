@@ -115,7 +115,11 @@ test('the first screen invites visitors to a named programme and makes the first
     /школу здоровья/iu, /разминк/iu, /общени/iu, /5\/95/u, /первое занятие бесплатно/iu]) assert.match(copy, topic);
   const links = linksInMain(home, homeHero);
   assert(links.some(link => link.url.href === 'tel:+79093738094' && /записаться/iu.test(link.label)));
-  assert(links.some(link => link.url.hash === '#first-meeting' && link.label));
+  assert(links.every(link => link.url.href === 'tel:+79093738094'));
+  assert.match(copy, /\+7 909 373-80-94/u);
+  assert.match(copy, /Савушкина, 46А, ТЦ «Факел»/u);
+  assert.match(copy, /Светлана Бабак/u);
+  assert.match(copy, /понедельника по субботу/iu);
   assert.doesNotMatch(copy, /NovuEye|TopRelax|EyeSystem|SpineSystem|SleepSystem|FootSystem|BodyHealth|NovuHeat|\bMoxi\b/iu);
   assert.doesNotMatch(readableContent(homeMain), /(?:25|30)\s*(?:дней|мест)|месяц бесплатно/iu);
 });
@@ -131,20 +135,50 @@ test('the visit and school come before the equipment, archive and invitation', (
   const indices = sequence.map(id => homeMain.indexOf(homeSection(id)));
   assert.deepEqual(indices, [...indices].sort((a,b) => a - b));
   const visit = homeSection('first-meeting');
-  assert.equal([...visit.matchAll(/<li\b/g)].length, 3);
-  assert.match(visit, /<ol\b/);
+  assert.match(visit, /с близким человеком/iu);
+  assert.match(visit, /просто посмотреть/iu);
+  assert.doesNotMatch(visit, /<ol\b/u, 'Avoid competing numbered sequences on the same page');
   for (const topic of [/Светлана/u, /групп/iu, /разминк/iu, /в своём темпе/iu, /консультант/iu, /накидк/iu]) {
     assert.match(readableContent(visit), topic);
   }
   assert(linksInMain(home, visit).some(link => link.url.pathname === '/prototype/rehabilitation/'));
 });
 
-test('the school leads to three relevant guides and the five steps, with a separate contact for family visits', () => {
+test('the home header offers shortcuts within this page and leaves in-depth navigation in the footer', () => {
+  const masthead = home.html.match(/<header\b[\s\S]*?<\/header>/iu)[0];
+  const shortcuts = masthead.match(/<nav\b[\s\S]*?<\/nav>/iu)[0];
+  assert.doesNotMatch(masthead, /menu-toggle|aria-controls="main-nav"/u);
+  const links = linksInMain(home, shortcuts);
+  assert.deepEqual(links.map(link => link.url.hash), ['#first-meeting', '#visit-reasons', '#appointment']);
+  for (const { url, label } of links) {
+    assert.equal(url.pathname, '/prototype/index.html');
+    assert(label);
+    homeSection(url.hash.slice(1));
+  }
+  const footer = home.html.match(/<footer\b[\s\S]*?<\/footer>/iu)[0];
+  for (const route of ['rehabilitation/', 'five-steps/', 'equipment/', 'reviews/', 'articles/', 'contacts/']) {
+    assert(linksInMain(home, footer).some(link => link.url.pathname === '/prototype/' + route));
+  }
+});
+
+test('the five steps and local visit conditions are readable before leaving the landing page', () => {
   const school = homeSection('visit-reasons');
   assert.match(school, /Школа здоровья и долголетия/u);
-  const links = linksInMain(home, school);
-  for (const target of ['articles/vision-changes/', 'articles/back-pain/', 'articles/knee-arthritis/', 'five-steps/']) {
-    assert(links.some(link => link.url.pathname === '/prototype/' + target && link.label), target);
+  const list = school.match(/<ol\b[^>]*>[\s\S]*?<\/ol>/u)[0];
+  const steps = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gu)].map(match => readableContent(match[1]));
+  assert.equal(steps.length, 5);
+  [/абонемент/iu, /анкет/iu, /школ/iu, /оборудован|аппарат/iu, /повторн/iu].forEach((term, i) => assert.match(steps[i], term));
+  assert.doesNotMatch(list, /<a\b|<button\b/u);
+  assert.match(school, /фильм[^.]{0,80}сет/iu);
+  assert.match(school, /услови[^.]{0,80}Астрахан/iu);
+  assert(linksInMain(home, school).some(link => link.url.pathname === '/prototype/five-steps/'));
+});
+
+test('optional guides follow the invitation and families can reach Svetlana directly', () => {
+  const reading = homeSection('reading');
+  assert(homeMain.indexOf(reading) > homeMain.indexOf(homeSection('appointment')));
+  for (const target of ['articles/vision-changes/', 'articles/back-pain/', 'articles/knee-arthritis/']) {
+    assert(linksInMain(home, reading).some(link => link.url.pathname === '/prototype/' + target && link.label), target);
   }
   const family = homeSection('for-families');
   assert.match(family, /Светлана Михайловна Бабак/u);
@@ -152,23 +186,17 @@ test('the school leads to three relevant guides and the five steps, with a separ
   assert(linksInMain(home, family).some(link => link.url.href === 'tel:+79093738094' && /расписание/iu.test(link.label)));
 });
 
-test('five native questions have answers and the booking phone has a call-hours note', () => {
-  const questions = [...homeSection('visit-questions').matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/giu)];
-  assert.equal(questions.length, 5);
-  const labels = questions.map(question => readableContent(question[1]));
-  for (const topic of [/стоим|стоит|платн|цен[ау]|плати/iu, /одежд|оде[вт]|справк/iu,
-    /аппарат|накидк/iu, /посмотр|наблюдат/iu, /найти|дойти|добраться|факел|вход/iu]) {
-    assert(labels.some(label => topic.test(label)), 'Question about ' + String(topic));
+test('the visit checklist and all other essential details are visible without expanding controls', () => {
+  assert.doesNotMatch(homeMain, /<details\b|<summary\b|aria-expanded="false"/iu);
+  const preparation = homeSection('visit-questions');
+  const answers = [...preparation.matchAll(/<dt>([^<]+)<\/dt><dd>([\s\S]+?)<\/dd>/gu)];
+  assert.equal(answers.length, 5);
+  for (const [, question, answer] of answers) {
+    assert.match(question, /\?/u);
+    assert.match(answer, /[а-яё]/iu);
   }
-  for (const question of questions) assert.match(readableContent(question[2]), /[а-яё]/iu, 'Each disclosure has an answer');
-  assert(questions.some(question => {
-    const text = readableContent(question[1] + ' ' + question[2]);
-    return /одежд|оде[вт]/iu.test(text) && /справк/iu.test(text);
-  }), 'One answer covers both clothing and the need for a certificate');
-  const note = /Ответим на вопросы по телефону без навязывания\s*·\s*Пн\s*[-–—]\s*Сб/iu;
-  assert(homeSections.some(section => note.test(readableContent(section)) &&
-    linksInMain(home, section).some(link => link.url.href === 'tel:+79093738094' && link.label)),
-    'The phone-hours note appears with a direct call to the centre');
+  for (const term of [/бесплатн/iu, /дальн|продолж/iu, /одежд/iu, /справк/iu,
+    /сменную обувь/iu, /просто посмотреть/iu, /ступен/iu, /этаж/iu, /время/iu]) assert.match(preparation, term);
 });
 
 test('the articles hub leads with practical guides and keeps every archived story reachable', () => {
@@ -204,8 +232,8 @@ test('illustrations and real photographs are distinguished from Astrakhan archiv
   assert.match(media, /создали с помощью ИИ/u);
   assert.match(media, /pexels\.com\/photo\/seniors-exercising-11674389/);
   assert.match(media, /novumedical\.org\/wp-content\/uploads\/2020\/07\/slides-2\.jpg/);
-  assert.match(homeSection('visit-reasons'), /centre-ageing-better-seated-exercise\.webp/);
-  assert.match(homeSection('visit-reasons'), /media\/#centre-photographs/);
+  assert.match(homeSection('first-meeting'), /centre-ageing-better-seated-exercise\.webp/);
+  assert.match(homeSection('first-meeting'), /media\/#centre-photographs/);
   const visit = mainContent(rendered.find(page => page.route === 'rehabilitation/index.html').html);
   assert.match(visit, /Фото сети/u);
   assert.match(visit, /media\/#centre-photographs/);
@@ -225,6 +253,7 @@ test('only the short opt-in manufacturer film appears on home and equipment page
     assert.match(main, /16 секунд без звука/u);
     assert.doesNotMatch(main, /data-ok-player|<iframe|astrakhan-lesson-poster|feedback\.jpg|den-rossii-astrakhan\.jpg/iu);
   }
+  for (const topic of [/вибрац/iu, /сил[ау] массажа/iu, /температур/iu, /консультант/iu]) assert.match(section, topic);
   for (const name of ['novueye', 'novuheat', 'toprelax']) assert(section.includes('equipment/#' + name));
   for (const name of ['novueye', 'novuheat', 'toprelax', 'moxi', 'bodyhealth']) {
     assert(equipment.includes('id="' + name + '"'), name);
@@ -330,6 +359,7 @@ test('dated local stories are available deliberately, without low-resolution cov
 test('a closing invitation keeps the real address, call action and directions together', () => {
   const invitation = homeSection('appointment');
   const links = linksInMain(home, invitation);
+  assert.match(invitation, /href="\.\/assets\/centre-contact\.vcf" download=/u);
   assert.match(invitation, /Астрахань, ул\. Савушкина, 46А, ТЦ «Факел»/u);
   assert(links.some(link => link.url.href === 'tel:+79093738094' && /Позвонить/iu.test(link.label)));
   assert(links.some(link => link.url.hostname === 'yandex.ru' && link.url.pathname === '/maps/' && link.label));
